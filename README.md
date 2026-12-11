@@ -2,8 +2,8 @@
 
 Catálogo de livros feito para a atividade de desenvolvimento web com dois bancos de dados. Dá para cadastrar livros, pesquisar, favoritar e escrever resenhas.
 
-- Site publicado: COLOQUE_AQUI_O_LINK
-- Vídeo de apresentação: COLOQUE_AQUI_O_LINK
+- Site publicado:(https://filiperubs.infinityfree.me/?i=1)
+- Vídeo de apresentação: 
 
 ## O que dá para fazer
 
