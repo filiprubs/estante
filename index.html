@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Estante — catálogo de livros</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Libre+Franklin:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- TELA DE LOGIN (Firebase Authentication) -->
+  <main id="tela-auth" class="auth" hidden>
+    <section class="auth-card">
+      <h1 class="logo">Estante</h1>
+      <p class="auth-sub">Catalogue livros, marque favoritos e escreva resenhas.</p>
+      <form id="form-auth" novalidate>
+        <label>E-mail
+          <input type="email" id="auth-email" autocomplete="email" required>
+        </label>
+        <label>Senha
+          <input type="password" id="auth-senha" autocomplete="current-password" minlength="6" required>
+        </label>
+        <p id="auth-erro" class="erro" role="alert" hidden></p>
+        <div class="linha">
+          <button type="submit" class="btn primario" data-modo="entrar">Entrar</button>
+          <button type="button" class="btn" id="btn-criar-conta">Criar conta</button>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <!-- TELA PRINCIPAL -->
+  <div id="tela-app" hidden>
+    <header class="topo">
+      <h1 class="logo">Estante</h1>
+      <div class="usuario">
+        <span id="usuario-email"></span>
+        <button class="btn" id="btn-sair">Sair</button>
+      </div>
+    </header>
+
+    <main class="conteudo">
+      <section class="barra" aria-label="Pesquisa e filtros">
+        <input type="search" id="busca" placeholder="Buscar por título ou autor">
+        <select id="filtro-categoria" aria-label="Filtrar por categoria"></select>
+        <label class="check"><input type="checkbox" id="filtro-favoritos"> Só favoritos</label>
+        <button class="btn primario" id="btn-novo">Cadastrar livro</button>
+      </section>
+
+      <p id="contador" class="contador" aria-live="polite"></p>
+      <section id="lista" class="estante" aria-live="polite"></section>
+    </main>
+  </div>
+
+  <!-- MODAL: cadastro / edição (PHP + PDO) -->
+  <dialog id="dlg-livro">
+    <form id="form-livro" method="dialog" novalidate>
+      <h2 id="dlg-livro-titulo">Cadastrar livro</h2>
+      <input type="hidden" id="livro-id">
+      <label>Título
+        <input id="livro-titulo" maxlength="150" required>
+      </label>
+      <label>Autor
+        <input id="livro-autor" maxlength="100" required>
+      </label>
+      <div class="duas">
+        <label>Ano
+          <input type="number" id="livro-ano" min="0" max="2100">
+        </label>
+        <label>Categoria
+          <select id="livro-categoria" required></select>
+        </label>
+      </div>
+      <label>Sinopse
+        <textarea id="livro-sinopse" rows="4" maxlength="1000"></textarea>
+      </label>
+      <p id="livro-erro" class="erro" role="alert" hidden></p>
+      <div class="linha fim">
+        <button type="button" class="btn" id="btn-cancelar-livro">Cancelar</button>
+        <button type="submit" class="btn primario">Salvar livro</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- MODAL: resenhas (Firestore) -->
+  <dialog id="dlg-resenhas">
+    <h2 id="resenha-titulo">Resenhas</h2>
+    <div id="resenha-lista" class="resenhas"></div>
+    <form id="form-resenha" novalidate>
+      <div class="duas">
+        <label>Nota
+          <select id="resenha-nota">
+            <option value="5">5 — excelente</option>
+            <option value="4">4 — muito bom</option>
+            <option value="3">3 — bom</option>
+            <option value="2">2 — regular</option>
+            <option value="1">1 — fraco</option>
+          </select>
+        </label>
+      </div>
+      <label>Sua resenha
+        <textarea id="resenha-texto" rows="3" maxlength="500" required></textarea>
+      </label>
+      <div class="linha fim">
+        <button type="button" class="btn" id="btn-fechar-resenhas">Fechar</button>
+        <button type="submit" class="btn primario">Publicar resenha</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
