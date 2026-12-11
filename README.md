@@ -1,44 +1,69 @@
-# Estante — catálogo de livros com dois bancos de dados
+# Estante
 
-Aplicação web com **Firebase (cliente)** + **PHP/PDO (servidor)** + **AJAX (fetch)**.
+Catálogo de livros feito para a atividade de desenvolvimento web com dois bancos de dados. Dá para cadastrar livros, pesquisar, favoritar e escrever resenhas.
 
-## Requisitos funcionais
-| Código | Funcionalidade | Tecnologia |
-|---|---|---|
-| RF01 | Cadastro de livros | JS → fetch → PHP → PDO |
-| RF02 | Consulta/listagem de livros | JS → fetch → PHP → PDO |
-| RF03 | Edição e exclusão de livros | JS → fetch → PHP → PDO |
-| RF04 | Autenticação (login/cadastro) | Firebase Authentication |
-| RF05 | Pesquisa por título/autor e filtro por categoria | fetch → PHP (LIKE) |
-| RF06 | Favoritos e resenhas por usuário | Firebase Firestore |
+- Site publicado: COLOQUE_AQUI_O_LINK
+- Vídeo de apresentação: COLOQUE_AQUI_O_LINK
 
-## Divisão dos bancos de dados
-**Firebase** guarda dados do *usuário*: contas (Authentication), favoritos e resenhas (Firestore). São dados ligados a quem está logado, que se beneficiam de login pronto, regras de segurança e acesso direto do navegador.
+## O que dá para fazer
 
-**SQLite/MySQL via PDO** guarda o *catálogo*: tabelas `categorias` e `livros` (relacionadas por chave estrangeira). São dados estruturados que pedem consultas relacionais (JOIN, LIKE, filtros) e validação no servidor.
+- Criar conta e entrar no sistema (Firebase Authentication)
+- Cadastrar, editar e excluir livros
+- Ver a lista de livros e pesquisar por título ou autor
+- Filtrar por categoria
+- Favoritar livros e ver só os favoritos
+- Escrever e apagar resenhas dos livros
 
-**Fluxo:** interface (HTML/CSS/JS) → `fetch()` em `js/api.js` → `api/livros.php` (valida) → `LivroRepository` (PDO) → banco → JSON → JS atualiza a tela sem recarregar. Já o Firebase é chamado direto pelo `js/firebase-service.js`, sem passar pelo PHP.
+## Por que dois bancos
+
+Separei os dados pelo tipo de coisa que cada um guarda.
+
+**Firebase** fica com tudo que é ligado ao usuário: as contas (Authentication) e os favoritos e resenhas (Firestore). Escolhi assim porque o login já vem pronto e o Firestore é acessado direto pelo JavaScript, com regras de segurança por usuário.
+
+**SQLite com PDO** fica com o catálogo de livros, que são dados mais estruturados. Tem duas tabelas, `categorias` e `livros`, ligadas por chave estrangeira. Como a busca usa JOIN e LIKE e os dados precisam ser validados antes de salvar, fez mais sentido deixar isso no servidor, em PHP.
+
+## Como as partes conversam
+
+Para o catálogo, o caminho é este:
+
+1. O JavaScript (`js/api.js`) manda uma requisição com `fetch()`.
+2. O PHP (`api/livros.php`) valida os dados.
+3. A classe `LivroRepository` executa o SQL com PDO e prepared statements.
+4. O PHP devolve um JSON e o JavaScript atualiza a tela sem recarregar a página.
+
+Para login, favoritos e resenhas o PHP não participa. O `js/firebase-service.js` fala direto com o Firebase.
 
 ## Estrutura
+
 ```
 index.html
 css/style.css
-js/  firebase-config.js · firebase-service.js · api.js · app.js
-api/ livros.php · categorias.php · config/database.php · src/LivroRepository.php
-data/ (SQLite gerado automaticamente)
-database/schema.sql · firestore.rules
+js/
+  firebase-config.js    configuração do projeto Firebase
+  firebase-service.js   login, favoritos e resenhas
+  api.js                requisições AJAX para o PHP
+  app.js                lógica da interface
+api/
+  livros.php            endpoints do catálogo
+  categorias.php        lista de categorias
+  config/database.php   conexão PDO e criação das tabelas
+  src/LivroRepository.php
+data/                   onde o arquivo SQLite é criado
+database/schema.sql     esquema das tabelas
+firestore.rules         regras do Firestore
 ```
 
-## Como configurar
-1. **Firebase:** crie um projeto em console.firebase.google.com → adicione um app Web → copie o `firebaseConfig` para `js/firebase-config.js`.
-2. Em *Authentication → Método de login*, ative **E-mail/senha**.
-3. Em *Firestore Database*, crie o banco e cole o conteúdo de `firestore.rules` na aba Regras.
-4. Em *Authentication → Configurações → Domínios autorizados*, adicione o domínio da hospedagem.
-5. **Rodar local:** na pasta do projeto, `php -S localhost:8000` e abra http://localhost:8000 (precisa de PHP com `pdo_sqlite`).
+## Como rodar
 
-## Publicar no InfinityFree
-- Envie todos os arquivos para `htdocs/` (File Manager ou FTP).
-- Se o SQLite não funcionar, crie um banco MySQL no painel, ajuste `DB_DRIVER` e as credenciais em `api/config/database.php`. As tabelas são criadas sozinhas.
+1. Crie um projeto no Firebase, registre um app web e cole a configuração em `js/firebase-config.js` (só o objeto `firebaseConfig`, com `export`).
+2. Em Authentication, ative o login por e-mail e senha.
+3. Crie o banco no Firestore e cole o conteúdo de `firestore.rules` na aba Regras.
+4. Coloque a pasta no `htdocs` do XAMPP, ligue o Apache e abra `http://localhost/estante`.
 
-## Limitação conhecida
-Os endpoints PHP não validam o token do Firebase; a proteção de login existe só na interface. Para um sistema real, o PHP deveria verificar o ID token em cada requisição.
+O banco SQLite e as tabelas são criados sozinhos na primeira requisição. Se a hospedagem não aceitar SQLite, dá para trocar para MySQL em `api/config/database.php`.
+
+Para publicar, o domínio do site precisa estar na lista de domínios autorizados do Firebase Authentication.
+
+## Limitações
+
+Os arquivos PHP não conferem o token do Firebase, então a proteção de login vale só para a interface. Num projeto de verdade o servidor deveria verificar o token em cada requisição. Também não apaguei as resenhas e favoritos de um livro quando ele é excluído do catálogo.
